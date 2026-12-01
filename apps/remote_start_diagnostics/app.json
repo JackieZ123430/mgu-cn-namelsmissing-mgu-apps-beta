@@ -1,0 +1,69 @@
+{
+  "id": "remote_start_diagnostics",
+  "title": "Remote Start Diagnostics",
+  "description": "Experimental read-only RES compatibility check: climate and engine signals plus a read-only BDC/DDE/IHKA check. No engine control.",
+  "version": "0.2.1",
+  "vendor": "custom",
+  "loggingId": "ORES",
+  "iconGlyph": "RES",
+  "signals": {
+    "de.bmw.infotainment.climate.climatemaster.ClimateMaster": {
+      "_optional": "RES availability and setting",
+      "parkingFunctionsRES": "rs",
+      "statusAvailableParkingFunctionsRES": "rs"
+    },
+    "de.bmw.infotainment.climate.Climate2": {
+      "_optional": "Legacy RES setup",
+      "statusAirConditionParkFunctions": "rs"
+    },
+    "de.bmw.infotainment.vehicle.CDS": {
+      "_optional": "Engine status",
+      "statusEngineStatus": "rs",
+      "statusEngineSpeed2": "rs",
+      "statusEngineTemperature": "rs"
+    },
+    "de.bmw.infrastructure.VehicleInformation": {
+      "_optional": "Engine start release and gear (notifier only)",
+      "DataPowerTrain2CRC": "s"
+    },
+    "de.bmw.infrastructure.VehicleCondition": {
+      "_optional": "Vehicle power state",
+      "VehicleCondition": "s"
+    },
+    "com.harman.infotainment.systemfunctions.tasu.tasu.InternalTasu": {
+      "_instances": "SystemFunctionsInternalTasuInst1",
+      "_methods": [
+        "sendTasuRequest"
+      ],
+      "_broadcasts": [
+        "sendTasuResponse"
+      ]
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "Remote Start Diagnostics",
+      "buttons": [
+        [
+          "BTN_REFRESH",
+          "Refresh"
+        ],
+        [
+          "BTN_ECU",
+          "ECU check"
+        ],
+        [
+          "BTN_PAGE",
+          "Next page"
+        ],
+        [
+          "BTN_EXPORT",
+          "Export JSON"
+        ]
+      ]
+    }
+  ],
+  "settings": []
+}

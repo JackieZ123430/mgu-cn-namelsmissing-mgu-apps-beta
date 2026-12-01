@@ -79,6 +79,24 @@
         "sdk": "oap-sdk",
         "output": "dist/{id}@{version}.tgz"
       }
+    },
+    {
+      "id": "remote_start_diagnostics",
+      "kind": "app",
+      "title": "Remote Start Diagnostics (experimental)",
+      "version": "0.2.1",
+      "path": "apps/remote_start_diagnostics",
+      "mguHmi": [
+        "ID7"
+      ],
+      "build": {
+        "python": "tools/build_store_app.py",
+        "args": [
+          "{id}"
+        ],
+        "sdk": "oap-sdk",
+        "output": "dist/{id}@{version}.tgz"
+      }
     }
   ]
 }
