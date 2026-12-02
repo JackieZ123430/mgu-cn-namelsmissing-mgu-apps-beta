@@ -6,7 +6,7 @@ const { Diag } = require('./kit/diag');
 const M = require('./model');
 const E = require('./ecu');
 
-const VERSION = '0.2.1';
+const VERSION = '0.2.2';
 const groups = [
     { iface: 'de.bmw.infotainment.climate.climatemaster.ClimateMaster', fields: {
         statusAvailableParkingFunctionsRES: ['RES availability', M.availability, true],
@@ -164,8 +164,10 @@ mgu.run({ async start(ctx) {
                     val = r.error ? 'No answer' : (r.sgbd || r.index || 'answered') + ', DTC ' + r.dtcRead + ' (' + (r.dtcCount || 0) + ')';
                     if (name === 'IHKA' && !r.error) val += ', menu ' + (r.menu || r.menuRead);
                     if (name === 'DDE' && !r.error) val += ', RES log ' + (r.history ? r.history.totalTimeS + ' s' : r.historyRead);
+                    if (name === 'BDC' && !r.error) val += ', info ' + r.infoRead + ' (' + (r.infoCount || 0) + ')';
                 }
-                row(name + ' 0x' + M.hex(M.ECUS[name].addr), val, r && r.resDtcs && r.resDtcs.length ? r.resDtcs.length + ' RES entries' : '');
+                const resCount = r ? (r.resDtcs || []).length + (r.resInfo || []).length : 0;
+                row(name + ' 0x' + M.hex(M.ECUS[name].addr), val, resCount ? resCount + ' RES entries' : '');
             }
             v.why.slice(0, 4).forEach((w) => { txt('- ' + w, 65, y + 26, 19, '#d7dfeb'); y += 32; });
         }

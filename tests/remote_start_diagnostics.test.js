@@ -7,10 +7,11 @@ require(path.join(dir, 'model.test.js'));
 const M = require(path.join(dir, 'model'));
 const E = require(path.join(dir, 'ecu'));
 
-// Only 0x22 on the three DIDs and 0x19 02 0C may leave the app.
+// Only 0x22 on the three DIDs, 0x19 02 0C and 0x19 17 0C 01 (BDC info memory) may leave the app.
 assert.doesNotThrow(() => E.assertReadOnly(0x22, [0xF1, 0x50]));
 assert.doesNotThrow(() => E.assertReadOnly(0x19, [0x02, 0x0C]));
-for (const [sid, data] of [[0x2E, [0xE4, 0x10, 0x01]], [0x31, [0x01, 0xA5, 0xF0]], [0x10, [0x03]], [0x22, [0xD0, 0x74]], [0x19, [0x04, 0x80]], [0x2F, [0xD0, 0x74]]])
+assert.doesNotThrow(() => E.assertReadOnly(0x19, [0x17, 0x0C, 0x01]));
+for (const [sid, data] of [[0x2E, [0xE4, 0x10, 0x01]], [0x31, [0x01, 0xA5, 0xF0]], [0x10, [0x03]], [0x22, [0xD0, 0x74]], [0x19, [0x04, 0x80]], [0x19, [0x17, 0x0C, 0x02]], [0x19, [0x18, 0x80, 0x40, 0xDB, 0xFF, 0x01]], [0x2F, [0xD0, 0x74]]])
     assert.throws(() => E.assertReadOnly(sid, data), /blocked/);
 
 const fake = (answers) => {
@@ -57,5 +58,26 @@ const fake = (answers) => {
     assert.strictEqual(r2.IHKA.sgbd, 'IHKA_G11');
     assert.strictEqual(r2.IHKA.menu, null);
     assert.strictEqual(r2.IHKA.menuRaw, '01');
+    // BDC answers: info memory holds a key triple-press request and the "RES inactive" entry
+    const b = fake({
+        '40:22:f150': [0x62, 0xF1, 0x50, 0x0F, 0x26, 0x80],
+        '40:19:2c': [0x59, 0x02, 0xFF],
+        '40:19:17c1': [0x59, 0x17, 0x01, 0xFF, 0x80, 0x40, 0xDB, 0x08, 0x03, 0x11, 0x81, 0x08, 0x12, 0x34, 0x56, 0x08],
+    });
+    const r3 = await E.check(b.probe);
+    assert.strictEqual(r3.BDC.sgbd, 'BDC_G05');
+    assert.strictEqual(r3.BDC.infoRead, 'ok');
+    assert.strictEqual(r3.BDC.infoCount, 3);
+    assert.deepStrictEqual(r3.BDC.resInfo.map((d) => d.code), ['8040DB', '031181']);
+    b.sent.forEach((s) => E.assertReadOnly(s[1], s.slice(2)));
+    assert.ok(b.sent.some((s) => s[0] === 0x40 && s[1] === 0x19 && s[2] === 0x17), 'BDC info memory is read');
+    assert.ok(!b.sent.some((s) => s[0] !== 0x40 && s[1] === 0x19 && s[2] === 0x17), 'info memory only on BDC');
+    const v3 = M.verdict({ availability: 'RES not advertised', ecu: r3, checked: true });
+    assert.strictEqual(v3.head, 'NOT ENABLED');
+    assert.ok(v3.why.some((w) => /coded out/.test(w)));
+    assert.ok(v3.why.some((w) => /triple press/.test(w)));
+    assert.deepStrictEqual(E.infoResult([0x7F, 0x19, 0x31]), { state: 'nrc', nrc: 0x31, dtcs: [] });
+    assert.strictEqual(E.infoResult([0x59, 0x17, 0x02, 0xFF]).state, 'error');
+    assert.strictEqual(E.infoResult(null).state, 'timeout');
     console.log('remote_start_diagnostics: all checks passed');
 })().catch((e) => { console.error(e); process.exit(1); });

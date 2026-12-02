@@ -1,4 +1,4 @@
-# Remote Start Diagnostics 0.2.1 (experimental)
+# Remote Start Diagnostics 0.2.2 (experimental)
 
 Read-only diagnostic app for ID7. It does not start or stop the engine, write codings, change diagnostic sessions or run routines. Its only purpose is to find out whether the car supports Remote Engine Start (RES) natively and, if not, which control unit stops it.
 
@@ -25,12 +25,13 @@ Layouts checked against `reference/someip-interfaces.json` (all instance 1):
 | IHKA 0x78 | 0x22 E410 RES_HMI_CUSTOMER_REQUEST (not activated / activated / **not coded**) | IHKA_G05.prg; decoded only for IHKA_G05 |
 | DDE 0x12 | 0x22 4162 FEPM_HISTORIE_REMOTESTART (total remote-start running time, battery balance) | D83BX7C0.prg (B47 G2x) |
 | all three | 0x19 02 0C stored DTCs, filtered for RES codes | see below |
+| BDC 0x40 | 0x19 17 0C 01 info memory (user-defined memory 1), filtered for RES codes | same request as job IS_LESEN in BDC_G05.prg |
 
 RES fault codes looked for:
 
 - DDE `340800` FSC (enabling code) for RES activation invalid, `33C600` safety shutdown during remote start, `CD976E/F` IHKA stationary-climate message invalid/timeout
 - IHKA `80132F` remote engine start not possible / aborted
-- BDC `031181`, `031182` (EWS RES), `8040DA`, `8040DB` (RES requests). The last two are info-memory entries and may not appear in a 0x19 02 read.
+- BDC `031181`, `031182` (EWS RES), `8040DA`, `8040DB` (RES requests). All four are info-memory entries (IORTTEXTE), so since 0.2.2 they are read with 0x19 17 0C 01. `031181` (RES challenge while RES inactive) sets the verdict to NOT ENABLED; `8040DB` shows the BDC saw a key triple press as a RES request.
 
 Not used on purpose: BDC routine 0xA5F0 (deletes the RES history), E410 write, KLEMMENSCHALTER, WERKSSTART.
 
@@ -46,4 +47,4 @@ Open with the ignition on, parked outdoors. Press Refresh, then ECU check, then 
 
 ## Limits
 
-Built with the SDK from x_call 4.25.3 and started in `kit/tools/emu.js`; not yet run on the car. The DDE history layout comes from D83BX7C0 and is applied to whatever DDE answers. The BDC RES blocker reason (environment condition 0xE373) needs a DTC snapshot read and is not decoded yet.
+Built with the SDK from x_call 4.25.3 and started in `kit/tools/emu.js`; not yet run on the car. The DDE history layout comes from D83BX7C0 and is applied to whatever DDE answers. The BDC RES blocker reason (environment condition 0xE373, TAB_RES_VERHINDERER) sits in the info-memory detail record; IS_LESEN_DETAIL builds that request at run time, so it is not read until the exact request is confirmed.

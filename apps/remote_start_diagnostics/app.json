@@ -2,7 +2,7 @@
   "id": "remote_start_diagnostics",
   "title": "Remote Start Diagnostics",
   "description": "Experimental read-only RES compatibility check: climate and engine signals plus a read-only BDC/DDE/IHKA check. No engine control.",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "vendor": "custom",
   "loggingId": "ORES",
   "iconGlyph": "RES",

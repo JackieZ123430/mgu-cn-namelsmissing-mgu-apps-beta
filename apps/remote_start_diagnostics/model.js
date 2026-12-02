@@ -168,14 +168,19 @@ function verdict(s) {
     const set = function (h, r) { if (!head) head = h; why.push(r); };
     const ecu = s.ecu || {};
     const dde = ecu.DDE || {}, ihka = ecu.IHKA || {}, bdc = ecu.BDC || {};
-    const resDtc = [].concat(dde.resDtcs || [], ihka.resDtcs || [], bdc.resDtcs || []);
+    const resDtc = [].concat(dde.resDtcs || [], ihka.resDtcs || [], bdc.resDtcs || [], bdc.resInfo || []);
+    const has = function (c) { return resDtc.some(function (d) { return d.code === c; }); };
 
     if (resDtc.some(function (d) { return d.code === '340800'; }))
         set('NOT ENABLED', 'DDE reports an invalid FSC for RES activation');
+    if (has('031181')) set('NOT ENABLED', 'BDC: RES request reached the car while its RES function is inactive (coded out)');
     if (ihka.menu === 'not coded') set('NOT SUPPORTED', 'IHKA: RES menu not coded');
     if (s.availability === 'RES not advertised') set('NOT SUPPORTED', 'ClimateMaster does not advertise RES');
     if (s.setup === 'Not available / no action') set('NOT SUPPORTED', 'Climate2 reports RES setup not available');
     if (ihka.menu === 'not activated' || s.setup === 'Off') set('NOT ENABLED', 'RES is switched off in the climate menu');
+    if (has('8040DB')) why.push('BDC logged a remote-start request by key triple press');
+    if (has('8040DA')) why.push('BDC logged a remote-start request by display key');
+    if (has('031182')) why.push('BDC: RES was active outside residing/stationary functions');
     if (dde.history && dde.history.totalTimeS > 0) why.push('DDE has logged ' + dde.history.totalTimeS + ' s of remote-start running');
     const commFail = ['BDC', 'DDE', 'IHKA'].filter(function (k) { return ecu[k] && ecu[k].error; });
     if (commFail.length) set('COMMUNICATION ERROR', 'No diagnostic answer from ' + commFail.join(', '));
