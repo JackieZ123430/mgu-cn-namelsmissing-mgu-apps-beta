@@ -1,5 +1,5 @@
 'use strict';
-const { t } = require('./kit/i18n');
+const { t, getLanguage } = require('./kit/i18n');
 
 /**
  * MGU GameSnacks 0.2.0 - small games for the parked car.
@@ -32,7 +32,9 @@ const GAMES = [
 ];
 
 function label(cv, value, x, y, size, color, extra) {
-    cv.text(t(String(value).replace(/[^\x20-\x7e]/g, '?')), x, y, size, color, extra || {});
+    const text = String(value);
+    const display = getLanguage() === 'zh-CN' ? t(text) : text.replace(/[^\x20-\x7e]/g, '?');
+    cv.text(display, x, y, size, color, extra || {});
 }
 function clip(s, n) { s = String(s || ''); return s.length > n ? s.slice(0, n - 2) + '..' : s; }
 
