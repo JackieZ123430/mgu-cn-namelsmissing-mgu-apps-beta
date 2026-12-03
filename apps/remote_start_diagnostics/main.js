@@ -1,4 +1,5 @@
 'use strict';
+const { t } = require('./kit/i18n');
 const fs = require('fs');
 const path = require('path');
 const mgu = require('./kit/mgu');
@@ -134,7 +135,7 @@ mgu.run({ async start(ctx) {
     const COLORS = { 'NOT SUPPORTED': '#e07a6f', 'NOT ENABLED': '#eabf75', 'COMMUNICATION ERROR': '#e07a6f', ADVERTISED: '#7fd18b' };
     function draw() {
         const cv = ctx.canvas(1600, 520).clear('#0a101b');
-        const txt = (s, x, y, size, color) => cv.text(String(s), x, y, size, color || '#f5f7fb', { literal: true });
+        const txt = (s, x, y, size, color) => cv.text(t(String(s)), x, y, size, color || '#f5f7fb', { literal: true });
         txt('REMOTE START DIAGNOSTICS  /  ' + VERSION + (page ? '  /  ECU CHECK' : '  /  SIGNALS'), 45, 48, 28);
         txt('READ ONLY - Engine start disabled - Compatibility not established', 45, 82, 20, '#eabf75');
         let y = 100;

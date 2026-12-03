@@ -1,4 +1,5 @@
 'use strict';
+const { t } = require('./kit/i18n');
 
 /**
  * MGU GameSnacks 0.2.0 - small games for the parked car.
@@ -31,7 +32,7 @@ const GAMES = [
 ];
 
 function label(cv, value, x, y, size, color, extra) {
-    cv.text(String(value).replace(/[^\x20-\x7e]/g, '?'), x, y, size, color, extra || {});
+    cv.text(t(String(value).replace(/[^\x20-\x7e]/g, '?')), x, y, size, color, extra || {});
 }
 function clip(s, n) { s = String(s || ''); return s.length > n ? s.slice(0, n - 2) + '..' : s; }
 
@@ -255,7 +256,9 @@ mgu.run({
                 label(cv, r[0].toUpperCase(), 47, 128 + i * 44, 16, '#90b0c9');
                 label(cv, r[1], 387, 128 + i * 44, 26, '#f2f8ff', {align: 'right'});
             });
-            const hint = g.hint(), words = hint.split(' ');
+            const hint = g.hint();
+            const translatedHint = t(hint);
+            const words = translatedHint === hint ? hint.split(' ') : [translatedHint];
             let line = '', y = 330;
             words.forEach(word => {
                 if ((line + ' ' + word).length > 34) { label(cv, line, 47, y, 16, '#8aa6bd'); y += 22; line = word; }
